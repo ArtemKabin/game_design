@@ -1,5 +1,5 @@
 extends Minigame
-## Lerngruppe (Gebäude LB): memory with the study group. Turn over two cards;
+## Lerngruppe (Gebäude A, Fachschaft): memory with the study group. Turn over two cards;
 ## a thing from student life and what it is for are a pair and stay open.
 ## Everyday pairs on purpose: it tests memory, not subject knowledge. All pairs found =
 ## time bonus. Talking it through lowers stress. Played during its timetable
@@ -37,7 +37,7 @@ func _init() -> void:
 	game_title = "Lerngruppe"
 	goal_text = "Pause in der Lerngruppe: Lena hat ein Memory mitgebracht. Deck je zwei Karten auf – eine Sache aus dem Uni-Alltag und wofür sie da ist (z. B. Mensa – Mittagessen) bleiben offen."
 	controls_text = "Maus: Karten aufdecken. Falsche Paare kosten Punkte, alle Paare gefunden = Zeitbonus."
-	duration = 55.0
+	duration = 50.0
 	par_score = 260.0
 	accent = C_BACK.lightened(0.2)
 
@@ -64,6 +64,12 @@ func _setup() -> void:
 		b.focus_mode = Control.FOCUS_NONE
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.add_theme_font_size_override("font_size", 18)
+		# Things show their pixel icon above the word when face up.
+		b.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		b.expand_icon = true
+		b.add_theme_constant_override("icon_max_width", 56)
 		b.set_meta("face", faces[i][0])
 		b.set_meta("pair", faces[i][1])
 		b.set_meta("term", faces[i][2])
@@ -133,6 +139,7 @@ func _on_card(b: Button) -> void:
 
 func _style(b: Button, face_up: bool, done := false) -> void:
 	b.text = b.get_meta("face") if face_up else "?"
+	b.icon = Icons.get_icon(b.get_meta("face")) if face_up and b.get_meta("term") else null
 	var col := C_BACK
 	var txt := C_TEXT
 	if face_up:

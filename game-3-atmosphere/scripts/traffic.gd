@@ -76,6 +76,9 @@ var _cars: Array[Car] = []
 var _colors: Array[Color] = []
 var _peds := PackedVector3Array()
 var _spawn_timer := 1.0
+## Free bays per data file, found once per session (the search tests every
+## 2.8 m of road against all parking areas, cars, trees and buildings).
+static var _spot_cache := {}
 
 
 func _ready() -> void:
@@ -88,9 +91,11 @@ func _ready() -> void:
 		return
 	_add_path(PolyPath.offset(center, LANE_OFFSET), cruise_speed)
 	_add_path(PolyPath.offset(PolyPath.reversed(center), LANE_OFFSET), cruise_speed)
-	var finder := _SpotFinder.new(d, route_roads, center)
-	finder.find(self, PolyPath.new(center), {"lane0": 0, "lane1": 1, "start": 30.0, "end": 30.0,
-		"pitch": 2.8, "car_gap": 3.0, "turn_in": STREET_TURN_IN, "out_dir": 1, "entry": -1})
+	var cached: Array = _spot_cache.get(data_path, [])
+	var finder: _SpotFinder = null if not cached.is_empty() else _SpotFinder.new(d, route_roads, center)
+	if finder:
+		finder.find(self, PolyPath.new(center), {"lane0": 0, "lane1": 1, "start": 30.0, "end": 30.0,
+			"pitch": 2.8, "car_gap": 3.0, "turn_in": STREET_TURN_IN, "out_dir": 1, "entry": -1})
 	for chain in lot_aisles:
 		var aisle := SitePaths.chain(d["roads"], chain)
 		if aisle.size() < 2:
@@ -100,9 +105,14 @@ func _ready() -> void:
 		var start := aisle[0]
 		_entries.append({"in": in_id, "out": out_id,
 			"junction": [_paths[0].closest_s(start), _paths[1].closest_s(start)]})
-		finder.find(self, PolyPath.new(aisle), {"lane0": in_id, "lane1": in_id, "start": 10.0, "end": 3.0,
-			"pitch": 2.6, "car_gap": 2.3, "fixed": 4.6, "turn_in": LOT_TURN_IN, "out_dir": -1,
-			"entry": _entries.size() - 1})
+		if finder:
+			finder.find(self, PolyPath.new(aisle), {"lane0": in_id, "lane1": in_id, "start": 10.0, "end": 3.0,
+				"pitch": 2.6, "car_gap": 2.3, "fixed": 4.6, "turn_in": LOT_TURN_IN, "out_dir": -1,
+				"entry": _entries.size() - 1})
+	if finder:
+		_spot_cache[data_path] = _spots.duplicate(true)
+	else:
+		_spots.assign(cached.duplicate(true))
 	for c in d["cars"]:
 		_colors.append(Color(c[3], c[4], c[5]))
 	if _colors.is_empty():

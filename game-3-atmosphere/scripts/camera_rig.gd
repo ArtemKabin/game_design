@@ -50,11 +50,11 @@ func set_overview(on: bool) -> void:
 	overview = on
 	# Shadows only cover ~90 m around the camera; from map height they would end in a visible seam.
 	for light in get_tree().current_scene.find_children("*", "DirectionalLight3D", true, false):
-		light.shadow_enabled = not overview
+		light.shadow_enabled = not overview and GameState.shadows_on()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("map_view"):
+	if event.is_action_pressed("map_view") or (overview and event.is_action_pressed("ui_cancel")):
 		toggle_overview()
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion and overview and event.button_mask != 0:

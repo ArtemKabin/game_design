@@ -57,9 +57,9 @@ Pfade relativ zu `game-3-atmosphere/`.
 
 ## Phase 9: Geplant (nach Playtest 1)
 
-- [ ] T024 OSM-Namensnennung im Spiel: Zeile „Kartendaten © OpenStreetMap-Mitwirkende (ODbL)“ unten im Hauptmenü, neuer Web-Build und ZIP (auch für den Dozenten), ZIP auf itch.io tauschen
-- [ ] T025 Ladeschirm „Campus wird geladen…“ vor dem Wechsel nach draußen
-- [ ] T026 Shader im Hauptmenü vorwärmen (Hänger beim ersten Campus/Karte/Minispiel)
+- [x] T024 OSM-Namensnennung im Spiel: Zeile „Kartendaten © OpenStreetMap-Mitwirkende (ODbL)“ unten im Hauptmenü, neuer Web-Build und ZIP (auch für den Dozenten), ZIP auf itch.io tauschen
+- [x] T025 Ladeschirm „Campus wird geladen…“ vor dem Wechsel nach draußen
+- [x] T026 Shader im Hauptmenü vorwärmen (Hänger beim ersten Campus/Karte/Minispiel) – umgesetzt in `specs/002-events-perf-ui` (T010, T018)
 - [ ] T027 Word-Doku (Entwicklungsprotokoll) zu Game 3
 
 ## Dependencies

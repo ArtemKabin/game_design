@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/portal.gd" id="5_portal"]
 [ext_resource type="Script" path="res://scripts/minigame_trigger.gd" id="6_mini"]
 [ext_resource type="Script" path="res://scripts/npc.gd" id="7_npc"]
+[ext_resource type="Script" path="res://scripts/task_spot.gd" id="8_task"]
 
 [node name="DormFloor" type="Node3D"]
 
@@ -666,3 +667,25 @@ size = Vector3(2.45, 2.6, 1.9)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.775, 0, 10.2)
 script = ExtResource("4_zone")
 size = Vector3(2.45, 2.6, 1.9)
+
+[node name="Washer" type="StaticBody3D" parent="Bath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 0, 10.75)
+script = ExtResource("2_block")
+size = Vector3(0.6, 0.85, 0.6)
+color = Color(0.93, 0.93, 0.95, 1)
+
+[node name="WasherDoor" type="StaticBody3D" parent="Bath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.66, 0.25, 10.75)
+script = ExtResource("2_block")
+size = Vector3(0.02, 0.36, 0.36)
+color = Color(0.35, 0.55, 0.9, 1)
+collides = false
+
+[node name="Laundry" type="Area3D" parent="Bath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0, 10.6)
+script = ExtResource("8_task")
+place = "laundry"
+icon_name = "laundry"
+title = "Waschmaschine"
+minutes = 30
+radius = 0.9

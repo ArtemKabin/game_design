@@ -1,0 +1,3 @@
+icon.png (256 px) is icon.aseprite (32 x 32 pixel art, drawn for this project
+in Aseprite) scaled up with nearest neighbour. Alarm clock at five to twelve.
+Own work, free to use (CC0 1.0).

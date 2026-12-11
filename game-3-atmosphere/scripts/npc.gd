@@ -40,6 +40,7 @@ func _ready() -> void:
 	title = "Mit %s reden" % info.get("name", npc_id)
 	minutes = 0
 	radius = 1.4
+	show_icon = false
 	super()
 	add_to_group("pedestrians")
 	_build(info)
@@ -65,7 +66,7 @@ func start_on_graph(spawner, node: Vector2) -> void:
 func prompt() -> String:
 	var s := "[E] " + title
 	if Encounters.story_waiting_for(npc_id):
-		s += "  ·  ★ Story"
+		s += "  ·  (!) Story"
 	return s
 
 
@@ -183,6 +184,8 @@ func _build(info: Dictionary) -> void:
 	var cm := CapsuleMesh.new()
 	cm.radius = 0.3
 	cm.height = 1.75
+	cm.radial_segments = 16
+	cm.rings = 4
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Encounters.npc_color(npc_id)
 	cm.material = mat

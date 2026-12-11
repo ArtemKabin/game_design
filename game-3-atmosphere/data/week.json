@@ -1,27 +1,149 @@
 {
-  "_info": "Inhalt der Demo-Woche, gelesen von GameState (week_data). intro: Seiten des Story-Intros im Menü. schedule: Stundenplan (day 0 = Montag), station = Minispiel-ID, die im Termin einen Bonus gibt. todos: Wochenziele im Handy, Fortschritt = Läufe des Minispiels 'station' diese Woche. submission: Abgabe-Fenster am Freitag.",
+  "_info": "Inhalt der Woche, gelesen von GameState (week_data). intro: Seiten des Story-Intros im Menü, {finale_mail} und {finale_note} kommen aus dem gezogenen Finale. schedule: Stundenplan (day 0 = Montag), station = Minispiel-ID, die im Termin einen Bonus gibt; der Termin des Finales wird automatisch ergänzt. todos: Wochenziele im Handy, Fortschritt = Läufe des Minispiels 'station' diese Woche; das Finale ergänzt seine To-dos selbst. finales: mögliche Wochenabschlüsse, einer wird pro Durchlauf gewichtet gezogen (GameState.finale). Alle spielen das Minispiel an Gebäude A (station submission) im Fenster day/start/end. hard: macht es schwerer (0..1), duration: Sekunden, debt: Schulden in Euro, die zusätzlich bis zum Ende bezahlt sein müssen (Handy > To-dos), pass_grade: schlechteste Note, die noch besteht. finales[].station: [x, z] der Finale-Station draußen (die Station an der Tür dieses Gebäudes, minigame_trigger.gd setzt sie dorthin).",
   "intro": [
     "Sonntagabend. Wohnheim, Haus 17F, 4. Stock.\n16,5 Quadratmeter: ein Bett, ein Schreibtisch, ein Berg Wäsche.",
-    "Morgen beginnt deine erste richtige Uni-Woche.\nIm Postfach eine Mail:\n\n»Übungsblatt 1 Analysis – Abgabe Freitag bis 18:00 Uhr, Gebäude A.«",
-    "Darunter, fett gedruckt:\n\n»Die Klausur findet in drei Wochen statt.\nDie Übungsblätter fließen in Ihre Vorbereitung ein.«",
+    "Morgen beginnt deine erste richtige Uni-Woche.\nIm Postfach eine Mail:\n\n{finale_mail}",
+    "{finale_note}",
     "Deine Prüfungssicherheit ist … ausbaufähig.\nGeh in die Vorlesungen, lern mit anderen und halt dein Leben halbwegs zusammen.\nEssen. Schlafen. Aufräumen. Alles kostet Zeit.",
-    "Dein Handy [Tab] kennt den Stundenplan, deine To-dos, deine Kontakte und den Weg zur Uni.\n\nViel Glück."
+    "Dein Handy [Tab] kennt den Stundenplan, deine To-dos, deine Nachrichten und den Weg zur Uni.\nUnd diese Woche wird nicht so laufen wie geplant.\n\nViel Glück."
   ],
   "schedule": [
-    {"day": 0, "start": "10:00", "end": "11:30", "title": "Analysis – Vorlesung", "place": "Gebäude B", "station": "lecture"},
-    {"day": 1, "start": "14:00", "end": "15:30", "title": "Lerngruppe Analysis", "place": "Gebäude LB", "station": "study_group"},
-    {"day": 2, "start": "10:00", "end": "11:30", "title": "Analysis – Vorlesung", "place": "Gebäude B", "station": "lecture"},
-    {"day": 3, "start": "12:00", "end": "13:30", "title": "Statistik – Vorlesung", "place": "Gebäude B", "station": "lecture"},
-    {"day": 3, "start": "16:00", "end": "17:30", "title": "Lerngruppe Analysis", "place": "Gebäude LB", "station": "study_group"},
-    {"day": 4, "start": "08:00", "end": "18:00", "title": "Abgabe Übungsblatt 1", "place": "Gebäude A", "station": "submission"}
+    {
+      "day": 0,
+      "start": "10:00",
+      "end": "11:30",
+      "title": "Analysis – Vorlesung",
+      "place": "Gebäude B",
+      "station": "lecture"
+    },
+    {
+      "day": 1,
+      "start": "14:00",
+      "end": "15:30",
+      "title": "Lerngruppe Analysis",
+      "place": "Gebäude A",
+      "station": "study_group"
+    },
+    {
+      "day": 2,
+      "start": "10:00",
+      "end": "11:30",
+      "title": "Analysis – Vorlesung",
+      "place": "Gebäude B",
+      "station": "lecture"
+    },
+    {
+      "day": 3,
+      "start": "12:00",
+      "end": "13:30",
+      "title": "Statistik – Vorlesung",
+      "place": "Gebäude B",
+      "station": "lecture"
+    },
+    {
+      "day": 3,
+      "start": "16:00",
+      "end": "17:30",
+      "title": "Lerngruppe Analysis",
+      "place": "Gebäude A",
+      "station": "study_group"
+    }
   ],
   "todos": [
-    {"text": "Vorlesungen besuchen (Gebäude B)", "station": "lecture", "target": 3},
-    {"text": "Lerngruppe (Gebäude LB)", "station": "study_group", "target": 2},
-    {"text": "Lernjournal führen (Schreibtisch)", "station": "study_journal", "target": 2},
-    {"text": "Zimmer aufräumen", "station": "room_cleanup", "target": 1},
-    {"text": "Küche aufräumen", "station": "kitchen_cleanup", "target": 1},
-    {"text": "Übungsblatt abgeben – Fr bis 18:00, Gebäude A", "station": "submission", "target": 1}
+    {
+      "text": "Vorlesungen besuchen (Gebäude B)",
+      "station": "lecture",
+      "target": 2
+    },
+    {
+      "text": "Lerngruppe (Gebäude A, Fachschaft)",
+      "station": "study_group",
+      "target": 1
+    },
+    {
+      "text": "Lernjournal führen (Schreibtisch)",
+      "station": "study_journal",
+      "target": 1
+    },
+    {
+      "text": "Zimmer aufräumen",
+      "station": "room_cleanup",
+      "target": 1
+    },
+    {
+      "text": "Küche aufräumen",
+      "station": "kitchen_cleanup",
+      "target": 1
+    }
   ],
-  "submission": {"day": 4, "start": "08:00", "end": "18:00", "place": "Gebäude A", "title": "Übungsblatt 1 Analysis"}
+  "finales": [
+    {
+      "id": "abgabe",
+      "weight": 1,
+      "kind": "Abgabe",
+      "action": "Übungsblatt abgeben",
+      "title": "Abgabe Übungsblatt 1",
+      "place": "Gebäude B",
+      "day": 4,
+      "start": "08:00",
+      "end": "18:00",
+      "mail": "»Übungsblatt 1 Analysis – Abgabe Freitag bis 18:00 Uhr, Gebäude B.«",
+      "note": "Darunter, fett gedruckt:\n\n»Wer nicht abgibt, bekommt eine 5,0.\nJe besser Sie vorbereitet sind, desto leichter fällt die letzte Durchsicht.«",
+      "todo": "Übungsblatt abgeben – Fr bis 18:00, Gebäude B",
+      "game_title": "Abgabe: Übungsblatt 1",
+      "surface": "Übungsblatt 1 – Analysis",
+      "goal": "Letzte Durchsicht vor der Abgabe. Falsche Rechnungen (rot) tauchen auf dem Blatt auf – klick sie an, um sie zu korrigieren, bevor sie wieder verschwinden.",
+      "station": [
+        -97.12,
+        -63.33
+      ]
+    },
+    {
+      "id": "klausur",
+      "weight": 1,
+      "kind": "Klausur",
+      "action": "Zur Zwischenklausur",
+      "title": "Zwischenklausur Analysis",
+      "place": "Gebäude M",
+      "day": 4,
+      "start": "10:00",
+      "end": "12:00",
+      "hard": 0.2,
+      "duration": 50,
+      "mail": "»Zwischenklausur Analysis: Freitag 10:00–12:00 Uhr, Gebäude M.\nWer nach 12:00 Uhr kommt, wird nicht mehr zugelassen.«",
+      "note": "Zwei Stunden. Ein Termin. Kein zweiter Versuch.\n\nDie Klausur ist schwerer als ein Übungsblatt.\nJe sicherer du dich bis dahin fühlst, desto leichter wird sie.",
+      "todo": "Zwischenklausur schreiben – Fr 10:00–12:00, Gebäude M",
+      "game_title": "Zwischenklausur Analysis",
+      "surface": "Zwischenklausur – Analysis",
+      "goal": "Klausur! Falsche Rechnungen (rot) tauchen auf deinem Blatt auf – klick sie an, bevor sie wieder verschwinden. Die Zeit ist knapper als beim Übungsblatt.",
+      "station": [
+        -180.12,
+        25.5
+      ]
+    },
+    {
+      "id": "miete",
+      "weight": 1,
+      "kind": "Testat",
+      "action": "Testat schreiben",
+      "title": "Testat Analysis",
+      "place": "Gebäude F",
+      "day": 4,
+      "start": "08:00",
+      "end": "18:00",
+      "debt": 140,
+      "pass_grade": "4,0",
+      "mail": "»Wohnheimverwaltung: Ihr Mietrückstand beträgt 140 €.\nZahlen Sie bis Freitag 18:00 Uhr, sonst kündigen wir Ihren Wohnheimplatz.«",
+      "note": "Und als wäre das nicht genug: Freitag ist das Analysis-Testat in Gebäude F.\nWer schlechter als 4,0 abschneidet, fliegt aus dem Kurs.\n\nGeld gibt es beim Nebenjob in der Mensa (11–15 Uhr).",
+      "todo": "Testat bestehen (mind. 4,0) – Fr 08:00–18:00, Gebäude F",
+      "debt_todo": "Miete nachzahlen: 140 € bis Fr 18:00 (Handy > To-dos)",
+      "game_title": "Testat Analysis",
+      "surface": "Testat – Analysis",
+      "goal": "Testat: Falsche Rechnungen (rot) tauchen auf dem Blatt auf – klick sie an, bevor sie wieder verschwinden. Mindestens eine 4,0, sonst fliegst du aus dem Kurs.",
+      "station": [
+        -183.86,
+        88.84
+      ]
+    }
+  ]
 }

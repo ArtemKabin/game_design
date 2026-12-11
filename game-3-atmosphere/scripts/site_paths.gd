@@ -6,14 +6,28 @@ extends RefCounted
 
 const WALK_KINDS := ["footway", "path", "pedestrian", "steps", "living_street"]
 
+## Parsed site data and walking graphs, kept for the whole session: the
+## outside scene is loaded again after every minigame and door, and parsing
+## the JSON once per user (site, traffic, bikes, crowd, NPCs) was a large
+## part of the loading time in the web build. Treat the results as read-only.
+static var _site_cache := {}
+static var _graph_cache := {}
+static var _peds := PackedVector3Array()
+static var _peds_frame := -1
+
 
 static func load_site(path: String) -> Dictionary:
+	if _site_cache.has(path):
+		return _site_cache[path]
 	var f := FileAccess.open(path, FileAccess.READ)
 	if f == null:
 		push_warning("Site data missing: " + path)
 		return {}
 	var d = JSON.parse_string(f.get_as_text())
-	return d if d is Dictionary else {}
+	if not d is Dictionary:
+		return {}
+	_site_cache[path] = d
+	return d
 
 
 ## Joins roads (indices into d["roads"]) end to end. A road is cut where the
@@ -49,6 +63,13 @@ static func chain(roads: Array, ids: PackedInt32Array) -> PackedVector2Array:
 ## of `kinds` inside `area` (empty rect = whole map). Segments through a
 ## building are left out; only the largest connected part is returned.
 static func walk_graph(d: Dictionary, area: Rect2, kinds: Array) -> Dictionary:
+	var key := "%s|%s" % [area, kinds]   # one site per game (data/hka_site.json)
+	if not _graph_cache.has(key):
+		_graph_cache[key] = _build_walk_graph(d, area, kinds)
+	return _graph_cache[key]
+
+
+static func _build_walk_graph(d: Dictionary, area: Rect2, kinds: Array) -> Dictionary:
 	var buildings: Array[PackedVector2Array] = []
 	for b in d.get("buildings", []):
 		if b.get("roof_only", false):
@@ -103,7 +124,12 @@ static func walk_graph(d: Dictionary, area: Rect2, kinds: Array) -> Dictionary:
 
 ## Positions of the player, the NPCs (group "pedestrians") and the campus
 ## crowd (nodes in group "crowd" with positions()).
+## Built once per physics frame and shared (traffic and bikes both ask).
 static func pedestrian_positions(tree: SceneTree) -> PackedVector3Array:
+	var frame := Engine.get_physics_frames()
+	if frame == _peds_frame:
+		return _peds
+	_peds_frame = frame
 	var out := PackedVector3Array()
 	for group in ["player", "pedestrians"]:
 		for n in tree.get_nodes_in_group(group):
@@ -112,6 +138,7 @@ static func pedestrian_positions(tree: SceneTree) -> PackedVector3Array:
 	for n in tree.get_nodes_in_group("crowd"):
 		if n.has_method("positions"):
 			out.append_array(n.positions())
+	_peds = out
 	return out
 
 

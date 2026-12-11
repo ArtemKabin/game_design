@@ -14,12 +14,20 @@ var draggable := true
 ## Where a wrong drop sends it back to (parent coordinates).
 var home := Vector2.ZERO
 var label: Label
+var icon: TextureRect
+## Size of items that show a pixel icon (Icons) instead of a text box.
+const ICON_ITEM := Vector2(92, 88)
 
 var _dragging := false
 var _grab := Vector2.ZERO
 
 
-func setup(text: String, color: Color, item_size: Vector2, font_size := 15) -> DragItem:
+## With an icon for `text` (assets/ui/icons.png) the item is the object
+## itself: a 64 px icon with a small name tag in `color` (its category).
+## Without one it stays a coloured card with the text.
+func setup(text: String, color: Color, item_size: Vector2, font_size := 15, with_icon := true) -> DragItem:
+	if with_icon and Icons.has_icon(text):
+		return _setup_icon(text, color)
 	size = item_size
 	pivot_offset = item_size * 0.5
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -44,6 +52,45 @@ func setup(text: String, color: Color, item_size: Vector2, font_size := 15) -> D
 	label.add_theme_color_override("font_color", Color(0.1, 0.1, 0.12) if light_bg else Color(0.97, 0.97, 0.97))
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(label)
+	return self
+
+
+func _setup_icon(text: String, color: Color) -> DragItem:
+	size = ICON_ITEM
+	pivot_offset = size * 0.5
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	mouse_default_cursor_shape = Control.CURSOR_DRAG
+	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	var shadow := Panel.new()
+	var ssb := StyleBoxFlat.new()
+	ssb.bg_color = Color(0, 0, 0, 0.28)
+	ssb.set_corner_radius_all(20)
+	shadow.add_theme_stylebox_override("panel", ssb)
+	shadow.position = Vector2(18, 58)
+	shadow.size = Vector2(56, 12)
+	shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(shadow)
+	icon = Icons.rect(self, text, 64)
+	icon.position = Vector2((size.x - 64) * 0.5, 0)
+	label = Label.new()
+	label.text = text
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 13)
+	label.add_theme_font_override("font", UiStyle.font(800))
+	var light_bg := color.get_luminance() > 0.5
+	label.add_theme_color_override("font_color", Color(0.1, 0.1, 0.12) if light_bg else Color(0.97, 0.97, 0.97))
+	var tag := StyleBoxFlat.new()
+	tag.bg_color = color
+	tag.set_corner_radius_all(8)
+	tag.content_margin_left = 6
+	tag.content_margin_right = 6
+	tag.border_color = color.darkened(0.4)
+	tag.set_border_width_all(2)
+	label.add_theme_stylebox_override("normal", tag)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(label)
+	label.reset_size()
+	label.position = Vector2((size.x - label.size.x) * 0.5, size.y - label.size.y)
 	return self
 
 

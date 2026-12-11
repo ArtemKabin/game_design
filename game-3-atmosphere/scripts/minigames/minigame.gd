@@ -16,7 +16,7 @@ extends Control
 enum Phase { INTRO, PLAY, RESULTS }
 
 ## Greybox palette: the colours of the 3D blocks and the HUD bars.
-const C_BG := Color(0.13, 0.13, 0.15)
+const C_BG := Color(0.1, 0.11, 0.15)
 const C_WALL := Color(0.62, 0.6, 0.57)
 const C_WOOD := Color(0.55, 0.42, 0.3)
 const C_PAPER := Color(0.95, 0.93, 0.86)
@@ -58,6 +58,13 @@ var _vignette: ColorRect
 var _overlay: Control
 var _result := {}
 var _leaving := false
+var _time_hot := false
+var _last_tick := -1
+## Routine: a minigame that was played before can be done without playing,
+## for ROUTINE_SHARE of the best score (playtest 1: "why do I have to play
+## memory three times a week?"). Not for the submission.
+const ROUTINE_SHARE := 0.7
+var _routine := false
 
 
 func _ready() -> void:
@@ -116,6 +123,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			Phase.RESULTS:
 				_leave()
 		get_viewport().set_input_as_handled()
+	elif phase == Phase.INTRO and event is InputEventKey and event.pressed and not event.echo \
+			and event.physical_keycode == KEY_R:
+		_do_routine()
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("interact") or event.is_action_pressed("ui_accept"):
 		match phase:
 			Phase.INTRO:
@@ -162,6 +173,15 @@ func energy_change(_ratio: float) -> float:
 	return 0.0
 
 
+func satiety_change(_ratio: float) -> float:
+	return 0.0
+
+
+## Money spent (negative) or earned; charged with the result.
+func money_change(_ratio := 1.0) -> float:
+	return 0.0
+
+
 ## Extra fields for the result sent to GameState (e.g. on_time, level).
 func _result_extra() -> Dictionary:
 	return {}
@@ -190,6 +210,7 @@ func is_playing() -> bool:
 
 func add_points(amount: int, at: Vector2, text := "") -> void:
 	score = maxi(score + amount, 0)
+	Audio.play("good" if amount >= 0 else "bad")
 	toast(text if text != "" else "%+d" % amount, at, C_SATIETY if amount >= 0 else C_STRESS)
 	_flash(_score_label)
 
@@ -198,6 +219,7 @@ func add_points(amount: int, at: Vector2, text := "") -> void:
 func found_note(at: Vector2) -> void:
 	notes += 1
 	score += NOTE_POINTS
+	Audio.play("note", 0.0)
 	toast("Notiz gefunden! +%d" % NOTE_POINTS, at, C_PAPER)
 	_flash(_notes_label)
 	_on_note_found(at)
@@ -207,7 +229,7 @@ func found_note(at: Vector2) -> void:
 ## Clicking it calls found_note.
 func bury_note(item: Control) -> DragItem:
 	var note := DragItem.new()
-	note.setup("Notiz", C_PAPER, Vector2(66, 44), 14)
+	note.setup("Notiz", C_PAPER, Vector2(66, 44), 14, false)
 	note.label.add_theme_color_override("font_color", C_READINESS.darkened(0.3))
 	note.kind = "note"
 	note.rotation = randf_range(-0.35, 0.35)
@@ -258,8 +280,7 @@ func make_label(parent: Node, text: String, font_size := 18, color := C_TEXT, ou
 	l.add_theme_font_size_override("font_size", font_size)
 	l.add_theme_color_override("font_color", color)
 	if outline:
-		l.add_theme_color_override("font_outline_color", Color.BLACK)
-		l.add_theme_constant_override("outline_size", 5)
+		l.add_theme_font_override("font", UiStyle.outlined(false))
 	parent.add_child(l)
 	return l
 
@@ -291,6 +312,7 @@ func _start() -> void:
 		return
 	_close_card()
 	phase = Phase.PLAY
+	Audio.play("step_in", 0.0)
 	_on_start()
 
 
@@ -298,10 +320,12 @@ func finish() -> void:
 	if phase != Phase.PLAY:
 		return
 	phase = Phase.RESULTS
+	Audio.play("finish", 0.0)
 	_on_finish()
 	_update_top_bar()
 	var ratio := clampf(float(score) / par_score, 0.0, 1.0)
-	var factor := points_factor()
+	var event_mult := GameState.events.points_mult(game_id)
+	var factor := points_factor() * event_mult
 	var points := maxi(int(round(score * factor)), 0)
 	var readiness := GameState.readiness_for_points(points)
 	var d_stress := stress_change(ratio)
@@ -310,6 +334,7 @@ func finish() -> void:
 	_result = {
 		"id": game_id, "title": game_title, "completed": true, "score": score,
 		"points": points, "notes": notes, "d_energy": d_energy, "d_stress": d_stress,
+		"d_satiety": satiety_change(ratio), "d_money": money_change(ratio),
 	}
 	var grade := grade_for(ratio)
 	_result["ratio"] = ratio
@@ -317,11 +342,19 @@ func finish() -> void:
 	_result.merge(_result_extra(), true)
 	var lines := PackedStringArray()
 	lines.append("Punkte: %d%s" % [score, "   – neuer Rekord!" if score > best else ""])
-	lines.append("Lernpunkte: +%d  (×%.2f)" % [points, factor])
+	if factor > 0.0:
+		lines.append("Lernpunkte: +%d  (×%.2f)" % [points, factor])
+	if event_mult != 1.0:
+		lines.append("Ereignis heute: Lernpunkte ×%.1f" % event_mult)
 	if notes > 0:
 		lines.append("Gefundene Notizen: %d  (Lernbonus danach ×%.1f)" % [notes, GameState.note_multiplier(notes)])
-	lines.append("Prüfungssicherheit: +%.1f" % readiness)
+	if readiness > 0.0:
+		lines.append("Prüfungssicherheit: +%.1f" % readiness)
+	if float(_result["d_satiety"]) != 0.0 or float(_result["d_money"]) != 0.0:
+		lines.append("Sättigung %+d  ·  Geld %+.2f €" % [int(round(float(_result["d_satiety"]))), float(_result["d_money"])])
 	lines.append("Stress %+d  ·  Energie %+d  ·  %d min vergangen" % [int(round(d_stress)), int(round(d_energy)), GameState.minigame_minutes()])
+	if _routine:
+		lines.append("Routine: ohne Minispiel erledigt, %d %% deines Rekords." % int(ROUTINE_SHARE * 100))
 	lines.append_array(_result_lines(ratio))
 	_open_card("Note %s – %s" % [grade, _grade_comment(grade)], "\n".join(lines),
 			"Weiter  [E]", _leave)
@@ -349,7 +382,28 @@ func _show_intro() -> void:
 	if extra != "":
 		lines.append(extra)
 	lines.append("Zeit: %d Sekunden  ·  kostet %d min Spielzeit" % [int(duration), GameState.minigame_minutes()])
-	_open_card(game_title, "\n\n".join(lines), "Los geht's  [Leertaste]", _start, "Zurück  [Esc]", _abort)
+	var best := int(GameState.minigame_best.get(game_id, 0))
+	if best > 0 and game_id != "submission":
+		lines.append("Keine Lust? „Routine“ erledigt es ohne Minispiel: %d Punkte (%d %% deines Rekords %d)." % [
+			_routine_score(), int(ROUTINE_SHARE * 100), best])
+		_open_card(game_title, "\n\n".join(lines), "Los geht's  [Leertaste]", _start, "Zurück  [Esc]", _abort,
+				"Routine  [R]", _do_routine)
+	else:
+		_open_card(game_title, "\n\n".join(lines), "Los geht's  [Leertaste]", _start, "Zurück  [Esc]", _abort)
+
+
+func _routine_score() -> int:
+	return int(round(int(GameState.minigame_best.get(game_id, 0)) * ROUTINE_SHARE))
+
+
+func _do_routine() -> void:
+	if phase != Phase.INTRO or int(GameState.minigame_best.get(game_id, 0)) <= 0 or game_id == "submission":
+		return
+	_close_card()
+	_routine = true
+	phase = Phase.PLAY
+	score = _routine_score()
+	finish()
 
 
 func _grade_comment(grade: String) -> String:
@@ -375,11 +429,17 @@ func _on_note_picked(note: DragItem) -> void:
 # --- UI ---------------------------------------------------------------------
 
 func _build_top_bar(view: Vector2) -> void:
-	make_panel(self, Rect2(0, 0, view.x, TOP_BAR), Color(0.07, 0.07, 0.09), 0)
-	var title := make_label(self, game_title, 22, accent.lightened(0.2))
-	title.position = Vector2(20, 6)
-	_extra_label = make_label(self, "", 14, C_TEXT)
-	_extra_label.position = Vector2(20, 36)
+	var bar := make_panel(self, Rect2(0, 0, view.x, TOP_BAR), UiStyle.C_BG, 0)
+	var edge := StyleBoxFlat.new()
+	edge.bg_color = UiStyle.C_BG
+	edge.border_width_bottom = 3
+	edge.border_color = accent.darkened(0.2)
+	bar.add_theme_stylebox_override("panel", edge)
+	var title := make_label(self, game_title, 26, accent.lightened(0.2), false)
+	title.add_theme_font_override("font", UiStyle.marker())
+	title.position = Vector2(20, 2)
+	_extra_label = make_label(self, "", 14, UiStyle.C_DIM, false)
+	_extra_label.position = Vector2(20, 38)
 
 	var bar_w := view.x * 0.26
 	_timer_bar = ProgressBar.new()
@@ -397,12 +457,14 @@ func _build_top_bar(view: Vector2) -> void:
 	_timer_bar.add_theme_stylebox_override("background", back)
 	_timer_bar.add_theme_stylebox_override("fill", _timer_fill)
 	add_child(_timer_bar)
-	_time_label = make_label(self, "", 20, C_TEXT)
+	_time_label = make_label(self, "", 20, C_TEXT, false)
+	_time_label.add_theme_font_override("font", UiStyle.font(900))
 	_time_label.position = Vector2(view.x * 0.5 + bar_w * 0.5 + 12, 18)
 
-	_score_label = make_label(self, "", 22, C_TEXT)
+	_score_label = make_label(self, "", 22, C_TEXT, false)
+	_score_label.add_theme_font_override("font", UiStyle.font(900))
 	_score_label.position = Vector2(view.x - 330, 16)
-	_notes_label = make_label(self, "", 18, C_PAPER)
+	_notes_label = make_label(self, "", 18, C_PAPER, false)
 	_notes_label.position = Vector2(view.x - 160, 19)
 
 
@@ -412,7 +474,12 @@ func _update_top_bar() -> void:
 	if time_left < 10.0 and phase == Phase.PLAY:
 		var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.012)
 		_timer_fill.bg_color = C_STRESS.lerp(Color.WHITE, 0.4 * pulse)
-		_time_label.add_theme_color_override("font_color", C_STRESS)
+		if ceili(time_left) != _last_tick and time_left <= 5.0:
+			_last_tick = ceili(time_left)
+			Audio.play("tick", 0.0)
+		if not _time_hot:
+			_time_hot = true
+			_time_label.add_theme_color_override("font_color", C_STRESS)
 	else:
 		_timer_fill.bg_color = accent
 	_score_label.text = "Punkte %d" % score
@@ -429,7 +496,7 @@ func _flash(c: Control) -> void:
 
 ## Dimmed full-screen card with a title, text and one or two buttons.
 func _open_card(title: String, body: String, ok_text: String, ok: Callable,
-		cancel_text := "", cancel := Callable()) -> void:
+		cancel_text := "", cancel := Callable(), extra_text := "", extra := Callable()) -> void:
 	_close_card()
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.55)
@@ -441,18 +508,17 @@ func _open_card(title: String, body: String, ok_text: String, ok: Callable,
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.add_child(center)
 	var panel := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.08, 0.08, 0.1, 0.95)
-	sb.set_corner_radius_all(14)
-	sb.set_border_width_all(2)
+	panel.theme_type_variation = "CardPanel"
+	var sb := (panel.get_theme_stylebox("panel", "CardPanel") as StyleBoxFlat).duplicate() as StyleBoxFlat
 	sb.border_color = accent
-	sb.set_content_margin_all(28)
+	sb.border_width_top = 6
 	panel.add_theme_stylebox_override("panel", sb)
 	center.add_child(panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 18)
 	panel.add_child(box)
-	var head := make_label(box, title, 34, accent.lightened(0.25))
+	var head := make_label(box, title, 40, accent.lightened(0.25), false)
+	head.add_theme_font_override("font", UiStyle.marker())
 	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var text := make_label(box, body, 18, C_TEXT, false)
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -462,6 +528,9 @@ func _open_card(title: String, body: String, ok_text: String, ok: Callable,
 	buttons.add_theme_constant_override("separation", 16)
 	box.add_child(buttons)
 	var ok_button := _make_button(buttons, ok_text, ok)
+	ok_button.theme_type_variation = "PrimaryButton"
+	if extra_text != "":
+		_make_button(buttons, extra_text, extra)
 	if cancel_text != "":
 		_make_button(buttons, cancel_text, cancel)
 	ok_button.grab_focus.call_deferred()
@@ -470,8 +539,10 @@ func _open_card(title: String, body: String, ok_text: String, ok: Callable,
 func _make_button(parent: Node, text: String, action: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(220, 46)
+	b.custom_minimum_size = Vector2(220, 50)
 	b.add_theme_font_size_override("font_size", 18)
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.pressed.connect(Audio.play.bind("click", 0.04))
 	b.pressed.connect(action)
 	parent.add_child(b)
 	return b

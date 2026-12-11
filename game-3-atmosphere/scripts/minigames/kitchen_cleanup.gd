@@ -12,7 +12,7 @@ const C_SINK := Color(0.55, 0.58, 0.62)
 const C_DISH := Color(0.93, 0.93, 0.9)
 const C_SCRAP := Color(0.62, 0.52, 0.3)
 const C_SPILL := Color(0.5, 0.3, 0.14)
-const ITEM_SIZE := Vector2(118, 52)
+const ITEM_SIZE := DragItem.ICON_ITEM
 const START_DISHES := 9
 const START_SCRAPS := 5
 const START_SPILLS := 5
@@ -75,8 +75,8 @@ func _init() -> void:
 	game_id = "kitchen_cleanup"
 	game_title = "Küche & Notizsuche"
 	goal_text = "Die Gemeinschaftsküche versinkt im Chaos – und irgendwo darunter liegen deine verlorenen Vorlesungsnotizen."
-	controls_text = "Maus: Geschirr → Spüle, Essensreste → Mülleimer. Flecken: Maustaste halten und schrubben. Notizen unter dem Kram anklicken: jede erhöht den Multiplikator dieser Runde und deinen Lernbonus."
-	duration = 45.0
+	controls_text = "Maus: Geschirr » Spüle, Essensreste » Mülleimer. Flecken: Maustaste halten und schrubben. Notizen unter dem Kram anklicken: jede erhöht den Multiplikator dieser Runde und deinen Lernbonus."
+	duration = 40.0
 	par_score = 310.0
 	accent = C_SATIETY
 
@@ -94,6 +94,9 @@ func _setup() -> void:
 
 	_sink = make_panel(board, Rect2(w * 0.79, h * 0.2, w * 0.18, h * 0.4), C_SINK, 14, "Spüle", 24)
 	_bin = make_panel(board, Rect2(w * 0.79, h * 0.65, w * 0.18, h * 0.31), Color(0.25, 0.25, 0.27), 14, "Mülleimer", 24)
+	for pair in [[_sink, "kitchen_cleanup"], [_bin, "bin"]]:
+		var ic := Icons.rect(pair[0], pair[1], 64)
+		ic.position = Vector2((pair[0] as Control).size.x * 0.5 - 32, 14)
 	for p in [_sink, _bin]:
 		var sb := (p as Panel).get_theme_stylebox("panel") as StyleBoxFlat
 		sb.set_border_width_all(3)

@@ -1,0 +1,3 @@
+Fristlos Pixel (pixel_font.png, pixel_font.json, pixel_*.res)
+Own work of the Fristlos team, drawn as text art in tests/make_pixel_font.py.
+Released under CC0 1.0 (public domain): free to use, change and share.

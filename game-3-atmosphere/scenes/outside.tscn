@@ -7,12 +7,14 @@
 [ext_resource type="Script" path="res://scripts/portal.gd" id="9_portal"]
 [ext_resource type="Script" path="res://scripts/hud.gd" id="10_hud"]
 [ext_resource type="Shader" path="res://shaders/ground_grid.gdshader" id="11_grid"]
-[ext_resource type="Script" path="res://scripts/site.gd" id="12_site"]
+[ext_resource type="PackedScene" path="res://scenes/campus_baked.scn" id="12_site"]
 [ext_resource type="Script" path="res://scripts/traffic.gd" id="13_traffic"]
 [ext_resource type="Script" path="res://scripts/npc_spawner.gd" id="14_npcs"]
 [ext_resource type="Script" path="res://scripts/bikes.gd" id="15_bikes"]
 [ext_resource type="Script" path="res://scripts/crowd.gd" id="16_crowd"]
 [ext_resource type="Script" path="res://scripts/minigame_trigger.gd" id="17_mini"]
+[ext_resource type="Script" path="res://scripts/task_spot.gd" id="18_task"]
+[ext_resource type="Script" path="res://scripts/block.gd" id="19_block"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
 sky_top_color = Color(0.45, 0.62, 0.85, 1)
@@ -54,7 +56,8 @@ transform = Transform3D(0.866025, -0.383022, 0.321394, 0, 0.642788, 0.766044, -0
 light_energy = 0.75
 shadow_enabled = true
 shadow_opacity = 0.7
-directional_shadow_max_distance = 90.0
+directional_shadow_mode = 0
+directional_shadow_max_distance = 60.0
 
 [node name="Grass" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.5, 0, 12.5)
@@ -67,8 +70,7 @@ mesh = SubResource("GrassMesh")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 shape = SubResource("GroundShape")
 
-[node name="Campus" type="Node3D" parent="."]
-script = ExtResource("12_site")
+[node name="Campus" parent="." instance=ExtResource("12_site")]
 
 [node name="Traffic" type="Node3D" parent="."]
 script = ExtResource("13_traffic")
@@ -120,25 +122,80 @@ minutes = 90
 radius = 1.3
 
 [node name="StudyGroup" type="Area3D" parent="UniStations" groups=["door_station"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -69.22, 0, -46.19)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -112.7, 0, 37.63)
 script = ExtResource("17_mini")
 minigame_scene = "res://scenes/minigames/study_group.tscn"
 accent = Color(0.36, 0.74, 0.74, 1)
 map_label = true
-map_label_side = 1
-title = "Lerngruppe (Gebäude LB)"
+title = "Lerngruppe (Gebäude A, Fachschaft)"
 minutes = 90
 radius = 1.3
 
 [node name="Submission" type="Area3D" parent="UniStations" groups=["door_station"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -112.65, 0, 36.73)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -97.12, 0, -63.33)
 script = ExtResource("17_mini")
 minigame_scene = "res://scenes/minigames/submission.tscn"
 accent = Color(0.9, 0.6, 0.25, 1)
 map_label = true
-title = "Abgabe (Gebäude A)"
+title = "Abgabe (Gebäude B)"
 minutes = 30
 radius = 1.3
+
+[node name="Mensa" type="Area3D" parent="UniStations" groups=["door_station"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 89.31, 0, 99.91)
+script = ExtResource("17_mini")
+minigame_scene = "res://scenes/minigames/mensa.tscn"
+accent = Color(1, 0.62, 0.26, 1)
+map_label = true
+price = 4.5
+food = true
+mensa_hours = true
+title = "Mensa (Moltke)"
+minutes = 30
+radius = 1.3
+
+[node name="MensaJob" type="Area3D" parent="UniStations"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 95.5, 0, 98.0)
+script = ExtResource("17_mini")
+minigame_scene = "res://scenes/minigames/mensa_job.tscn"
+accent = Color(0.95, 0.8, 0.3, 1)
+mensa_hours = true
+icon_name = "money"
+title = "Nebenjob: Mensa-Ausgabe"
+minutes = 120
+radius = 1.2
+
+[node name="TaskSpots" type="Node3D" parent="."]
+
+[node name="PackstationBox" type="StaticBody3D" parent="TaskSpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 3.6)
+script = ExtResource("19_block")
+size = Vector3(0.7, 1.9, 2.4)
+color = Color(0.95, 0.75, 0.2, 1)
+
+[node name="Packstation" type="Area3D" parent="TaskSpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.7, 0, 3.6)
+script = ExtResource("18_task")
+place = "packstation"
+icon_name = "package"
+title = "Packstation"
+minutes = 10
+radius = 1.2
+
+[node name="HiwiMailbox" type="StaticBody3D" parent="TaskSpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -75.4, 0, 83.9)
+script = ExtResource("19_block")
+size = Vector3(0.5, 1.2, 0.5)
+color = Color(0.95, 0.8, 0.2, 1)
+
+[node name="HiwiBox" type="Area3D" parent="TaskSpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74.4, 0, 84.6)
+script = ExtResource("18_task")
+place = "hiwi_box"
+icon_name = "mail"
+title = "Briefkasten (Gebäude A)"
+minutes = 10
+radius = 1.2
 
 [node name="Spawns" type="Node3D" parent="."]
 

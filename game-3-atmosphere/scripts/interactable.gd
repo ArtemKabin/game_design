@@ -14,6 +14,11 @@ extends Area3D
 @export var radius := 1.5
 ## Optional text shown instead of "title (n min)" after the action.
 @export var note := ""
+## Pixel icon floating above the spot (Icons), "" = picked from the title.
+@export var icon_name := ""
+@export var show_icon := true
+
+var _icon_sprite: Sprite3D
 
 
 func _ready() -> void:
@@ -26,10 +31,28 @@ func _ready() -> void:
 		add_child(col)
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
+	if show_icon:
+		_build_icon()
+
+
+func icon_id() -> String:
+	return icon_name if icon_name != "" else Icons.for_text(title)
+
+
+## Small floating icon so every action is visible in the room, not only in
+## the prompt (stations with a label put it above the label).
+func _build_icon(height := 1.7, px := 34.0) -> void:
+	var id := icon_id()
+	if id == "" or not Icons.has_icon(id):
+		return
+	_icon_sprite = Icons.sprite3d(id, px)
+	_icon_sprite.position.y = height
+	add_child(_icon_sprite)
 
 
 func prompt() -> String:
 	var parts: PackedStringArray = ["[E] " + title]
+	var weak := d_stress < 0.0 and GameState.repeat_factor(title) < 1.0
 	if minutes > 0:
 		parts.append("%d min" % minutes)
 	if d_money != 0.0:
@@ -41,13 +64,24 @@ func prompt() -> String:
 	if d_readiness != 0.0:
 		parts.append("Sicherheit %+d" % int(d_readiness))
 	if d_stress != 0.0:
-		parts.append("Stress %+d" % int(d_stress))
+		var ds := d_stress * (GameState.repeat_factor(title) if d_stress < 0.0 else 1.0)
+		parts.append("Stress %+d" % int(round(ds)) + ("  (gerade erst gemacht)" if weak else ""))
 	return "  ·  ".join(parts)
 
 
+## Stress relief wears off when the same action is repeated soon after
+## (GameState.repeat_factor, keyed by title so both WCs count together).
 func interact() -> void:
-	if GameState.do_action(minutes, d_energy, d_satiety, d_readiness, d_stress, d_money):
-		GameState.message.emit(note if note != "" else title + " (" + str(minutes) + " min)")
+	var relief := d_stress < 0.0
+	var f := GameState.repeat_factor(title) if relief else 1.0
+	if GameState.do_action(minutes, d_energy, d_satiety, d_readiness, d_stress * f, d_money):
+		if relief:
+			GameState.note_use(title)
+		var text := note if note != "" else title + " (" + str(minutes) + " min)"
+		if relief and f < 1.0:
+			text += "  ·  hilft gerade kaum" if f > 0.0 else "  ·  bringt gerade nichts mehr"
+		GameState.message.emit(text)
+		get_tree().call_group("player", "refresh_focus")
 
 
 func _has_shape() -> bool:

@@ -7,7 +7,7 @@ Text und Einstellungen für die Projektseite auf itch.io. Build: `build/atmosphe
 
 | Feld | Wert |
 | :--- | :--- |
-| Title | [Name in Abstimmung] – Demo |
+| Title | Fristlos – Demo |
 | Kind of project | HTML |
 | Upload | `atmosphere-web.zip`, Haken bei „This file will be played in the browser“ |
 | Viewport dimensions | 1280 × 720 |
@@ -18,13 +18,13 @@ Text und Einstellungen für die Projektseite auf itch.io. Build: `build/atmosphe
 
 ## Beschreibung (zum Einfügen)
 
-**[Name in Abstimmung]** – eine Woche Uni. Eine Abgabe. Und irgendwo dazwischen: du.
+**Fristlos** – eine Woche Uni. Eine Abgabe. Und irgendwo dazwischen: du.
 
-Erstes Semester, Wohnheim 17F. Am Freitag um 18 Uhr ist das erste Übungsblatt in Gebäude A fällig, in drei Wochen die Klausur. Geh in Vorlesungen, triff deine Lerngruppe, führ dein Lernjournal, räum auf, iss, schlaf. Jede Aktion kostet Zeit, und was du nicht wiederholst, vergisst du langsam wieder. Je sicherer du dich fühlst, desto leichter wird die Abgabe.
+Erstes Semester, Wohnheim 17F. Am Freitag wartet das Finale der Woche, und welches, entscheidet der Zufall: ein Übungsblatt, eine Zwischenklausur oder Mietschulden plus ein Testat, das du nicht vergeigen darfst. Geh in Vorlesungen, triff deine Lerngruppe, führ dein Lernjournal, räum auf, iss in der Mensa, schlaf. Und dann kommt alles anders: Party im 3. OG, Pizza-Tag, der Prof hat eine Rückfrage, dein Paket liegt an der Packstation. Jonas plant eine Party, Tim bietet dir alte Lösungen an – deine Entscheidungen haben Folgen. Jede Woche läuft anders. Jede Aktion kostet Zeit, und was du nicht wiederholst, vergisst du langsam wieder. Je sicherer du dich fühlst, desto leichter wird das Finale.
 
 Unser Hochschul-Campus und das Wohnheim sind 1:1 nach OpenStreetMap nachgebaut (© OpenStreetMap-Mitwirkende, ODbL).
 
-Dies ist die **Demo für den ersten Playtest** (Greybox, ohne Grafik-Assets und Sound). Eine Woche dauert etwa 15–30 Minuten.
+Dies ist die **Demo für den zweiten Playtest** (Greybox-Figuren, eigene Musik und Sounds). Eine Woche dauert etwa 8–12 Minuten. Oben links steht immer dein **nächstes Ziel**, ein gelber Pfeil zeigt den Weg.
 
 ### Steuerung
 
@@ -33,44 +33,41 @@ Dies ist die **Demo für den ersten Playtest** (Greybox, ohne Grafik-Assets und 
 | WASD / Pfeiltasten | Laufen |
 | Shift | Rennen |
 | E / Leertaste | Interagieren, reden, weiter |
-| Tab | Handy: Karte, Kontakte, To-dos, Stundenplan |
+| Tab | Handy: Nachrichten, To-dos, Stundenplan, Karte, Kontakte, Mail |
 | M | Karte an/aus (Maus ziehen = verschieben) |
 | Mausrad | Zoom |
 | Maus | Minispiele |
-| Esc | Zurück / Intro überspringen |
+| Esc | Zurück / Intro überspringen / Karte schließen |
+| R | Minispiel-Intro: „Routine“ (ohne Spielen erledigen, 70 % deines Rekords) |
 
 Tipp: Wenn die Tasten nicht reagieren, einmal ins Spielfenster klicken.
 
 ### Bekannte Mängel
 
-* Der Name steht noch nicht fest, im Menü steht ein Platzhalter.
-* Greybox-Optik, keine Musik, keine Soundeffekte.
-* Kein Speicherstand: Neu laden im Browser setzt alles zurück. Die Klausurpunkte zählen nur, solange der Tab offen ist.
-* Gespielt wird nur Montag bis Freitag. Wochenende, weitere Wochen und die Klausur nach drei Wochen fehlen noch.
-* „Einstellungen“ ist ein Platzhalter (Wartungsarbeiten).
+* Greybox-Optik für Figuren und Gebäude.
+* Kein Speicherstand: Neu laden im Browser setzt alles zurück.
+* Gespielt wird nur Montag bis Freitag, das Wochenende fehlt noch.
 * Uni-Gebäude kann man nicht betreten; Vorlesung, Lerngruppe und Abgabe sind Vollbild-Minispiele an den Eingängen. Die meisten anderen Türen sagen „Hier wird noch gearbeitet“.
 * Balancing ist ein erster Wurf: Uhrtempo, Schwierigkeit der Minispiele und das Vergessen werden mit euren Daten angepasst.
 * Nur Tastatur und Maus, keine Touch- oder Controller-Steuerung.
-* Erster Ladevorgang ca. 10 MB (entpackt 40 MB). Auf schwachen Laptops kann der Außenbereich ruckeln.
+* Erster Ladevorgang ca. 11 MB (entpackt 41 MB). Das Spiel stellt die Grafik selbst herunter, wenn es ruckelt (Einstellungen: „Grafik automatisch“, „Grafikstufe“ Hoch/Mittel/Niedrig). Mit „FPS anzeigen“ siehst du die Bildrate - schreib sie gern in den Feedbackbogen.
 * Einige Beschriftungen können sich bei bestimmten Zoomstufen noch überlappen.
-* Ladehänger beim ersten Betreten des Campus (der Web-Build läuft auf einem Thread).
-* Wenig Story-Inhalt (7 Story-Begegnungen und einige Zufallsbegegnungen).
+* Wenig Story-Inhalt (7 Story-Begegnungen, einige Zufallsbegegnungen, 19 Zufallsereignisse, 5 Nebenaufgaben, 5 Storylines, 3 Wochenfinale).
 
 ### Was wir bis zu den nächsten Tests angehen
 
-* Namen festlegen.
-* Speichern im Browser, damit die Woche und die Klausurpunkte einen Reload überleben.
-* Mehrere Wochen-Loops, Wochenende und die Klausur nach drei Wochen, bei der die gesammelten Klausurpunkte zählen.
-* Einstellungen: Lautstärke, Vollbild, Spieltempo, Tastenbelegung.
-* Sound und Musik, erste Assets für Figur, Zimmer und Campus.
-* Mehr Ereignisse aus verschiedenen Pools, Ereignisketten, Jobs, Fahrrad, Essen kaufen.
+* Speichern im Browser, damit die Woche einen Reload überlebt.
+* Wochenende und weitere Wochenfinale.
+* Einstellungen: Lautstärke, Spieltempo, Tastenbelegung.
+* Erste Assets für Figur, Zimmer und Campus.
+* Ereignisketten, Jobs, Fahrrad.
 * Balancing anhand eures Feedbacks und Performance im Außenbereich.
-* Ladeschirm beim Wechsel nach draußen, Shader im Menü vorwärmen.
+* Balancing von Miete, Lohn und Klausur anhand eurer Daten.
 
 ### Technische Hinweise
 
-* Empfohlen: aktueller Chrome, Edge oder Firefox am Laptop/PC mit **aktivierter Hardwarebeschleunigung** (Browser-Einstellungen → System). Ohne sie läuft das Spiel sehr langsam.
-* Beim ersten Verlassen des Wohnheims und bei der ersten Karte hängt das Spiel einige Sekunden, weil der Campus aufgebaut wird. Bitte warten, nicht neu laden. Meldet der Browser „Seite reagiert nicht“, auf **Warten** klicken.
+* Empfohlen: aktueller Chrome, Edge oder Firefox am Laptop/PC mit **aktivierter Hardwarebeschleunigung** (Browser-Einstellungen > System). Ohne sie startet das Spiel automatisch auf der Grafikstufe „Niedrig“.
+* Nach „Neues Spiel“ bereitet ein Ladeschirm Wohnheim und Campus vor (ein paar Sekunden). Bitte warten, nicht neu laden. Meldet der Browser „Seite reagiert nicht“, auf **Warten** klicken.
 
 **Danke fürs Testen! Bitte füllt danach den Feedbackbogen aus.**
 

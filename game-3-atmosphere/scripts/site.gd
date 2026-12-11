@@ -6,7 +6,9 @@ extends Node3D
 ## clipped where they would run through a building), buildings (see
 ## site_building.gd), hedges/fences/walls, dorm entrances, trees and parked
 ## cars (MultiMeshes) and invisible walls along the play-area border.
-## Toggle `rebuild` in the inspector after changing the JSON.
+## Baked: scenes/campus_baked.scn holds the built result, so the web build
+## does not triangulate and clip ~1000 polylines on every visit outside.
+## After changing the JSON or this script run tests/bake_campus.gd (README).
 
 @export_file("*.json") var data_path := "res://data/hka_site.json"
 @export var rebuild := false:
@@ -33,6 +35,22 @@ const COLORS := {
 }
 const GRASS_Y := -0.14   ## base grass plane (outside.tscn), below every layer
 const DOOR_NOTE := "Hier wird noch gearbeitet."
+## Buildings people live in: their doors say so instead of "not built yet".
+const RESIDENTIAL := ["apartments", "dormitory", "hotel", "house", "residential"]
+
+static var _finale_pos: Array[Vector2] = []
+
+
+## Positions of all finale stations (read from week.json, also at bake time without autoloads).
+static func _finale_stations() -> Array[Vector2]:
+	if _finale_pos.is_empty():
+		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/week.json"))
+		if data is Dictionary:
+			for f in data.get("finales", []):
+				var st: Array = f.get("station", [])
+				if st.size() == 2:
+					_finale_pos.append(Vector2(st[0], st[1]))
+	return _finale_pos
 
 
 static func layer_y(kind: String) -> float:
@@ -50,11 +68,13 @@ var _building_rects: Array[Rect2] = []
 
 
 func _ready() -> void:
-	_build()
+	if get_child_count() == 0:   # not baked yet: build at runtime
+		_build()
 
 
 func _build() -> void:
 	for c in get_children():
+		remove_child(c)
 		c.queue_free()
 	_building_polys.clear()
 	_building_rects.clear()
@@ -86,7 +106,7 @@ func _build() -> void:
 	_build_roads(d["roads"])
 	_build_barriers(d["barriers"])
 	_build_entrances(d["entrances"], by_dorm)
-	_build_doors(d.get("doors", []), nodes)
+	_build_doors(d.get("doors", []), nodes, _poly(d["bounds"]), d["buildings"])
 	_build_trees(d["trees"])
 	_build_cars(d["cars"])
 	_build_bounds(d["bounds"])
@@ -302,7 +322,7 @@ func _build_entrances(list: Array, by_dorm: Dictionary) -> void:
 
 ## Doors of the other buildings: a door leaf in front of the wall (and in front
 ## of the windows) and an action that only says the inside is not built yet.
-func _build_doors(list: Array, nodes: Array) -> void:
+func _build_doors(list: Array, nodes: Array, bounds: PackedVector2Array, buildings: Array) -> void:
 	for e in list:
 		var owner: Node3D = nodes[e["b"]]
 		var p := Vector2(e["p"][0], e["p"][1])
@@ -311,20 +331,31 @@ func _build_doors(list: Array, nodes: Array) -> void:
 		var door := _box_mesh(Vector3(1.6, 2.3, 0.08), Color(0.2, 0.26, 0.3))
 		door.transform = _box_xform(p + n * 0.12, 0.0, Vector3(1.6, 2.3, 0.08), d)
 		owner.add_extra(door)
-		_add_door_action(p + n * 0.9, e["title"])
+		var at := p + n * 0.9
+		# Behind the invisible border of the play area: door leaf only, no action.
+		if not Geometry2D.is_point_in_polygon(at, bounds):
+			continue
+		if buildings[e["b"]].get("kind", "") in RESIDENTIAL:
+			_add_door_action(at, "Wohnhaus", "Privat: Hier wohnen andere Leute.", "")
+		else:
+			_add_door_action(at, e["title"])
 
 
-func _add_door_action(at: Vector2, title: String) -> void:
-	# Doors with a minigame station in outside.tscn (group door_station) need no placeholder.
+func _add_door_action(at: Vector2, title: String, note := DOOR_NOTE, verb := " betreten") -> void:
+	# Doors with a minigame station in outside.tscn (group door_station) or a
+	# finale station (week.json finales[].station) need no placeholder.
 	for s in get_tree().get_nodes_in_group("door_station"):
 		var p: Vector3 = (s as Node3D).position
 		if Vector2(p.x, p.z).distance_to(at) < 3.0:
 			return
+	for st in _finale_stations():
+		if st.distance_to(at) < 3.0:
+			return
 	var it := Interactable.new()
-	it.title = title + " betreten"
+	it.title = title + verb
 	it.minutes = 0
 	it.radius = 1.0
-	it.note = DOOR_NOTE
+	it.note = note
 	it.position = Vector3(at.x, 0, at.y)
 	add_child(it)
 
@@ -334,12 +365,14 @@ func _build_trees(list: Array) -> void:
 	trunk.top_radius = 0.12
 	trunk.bottom_radius = 0.18
 	trunk.height = 2.6
+	trunk.radial_segments = 6
+	trunk.rings = 0
 	trunk.material = _material(Color(0.4, 0.28, 0.18))
 	var crown := SphereMesh.new()
 	crown.radius = 1.9
 	crown.height = 3.4
-	crown.radial_segments = 12
-	crown.rings = 6
+	crown.radial_segments = 8
+	crown.rings = 4
 	crown.material = _material(Color(0.24, 0.42, 0.19))
 	var mm_t := _multimesh(trunk, list.size(), false)
 	var mm_c := _multimesh(crown, list.size(), false)

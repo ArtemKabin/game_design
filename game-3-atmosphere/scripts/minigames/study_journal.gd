@@ -42,8 +42,8 @@ func _init() -> void:
 	game_title = "Lernjournal"
 	goal_text = "Die Prüfung rückt näher. Zieh die Lernkarten vom Stapel links in dein Journal rechts, bevor du sie wieder vergisst."
 	controls_text = "Maus: Karten ziehen. Karten des aktuellen Kapitels geben am meisten und bauen eine Kombo auf. Rote Ablenkungen NICHT ins Journal – einfach irgendwo anders hinziehen."
-	duration = 60.0
-	par_score = 400.0
+	duration = 45.0
+	par_score = 300.0
 	accent = C_READINESS
 
 

@@ -13,6 +13,8 @@ albedo_color = Color(0.25, 0.45, 0.75, 1)
 material = SubResource("Mat_bean")
 radius = 0.3
 height = 1.75
+radial_segments = 16
+rings = 4
 
 [node name="Player" type="CharacterBody3D"]
 script = ExtResource("1_player")

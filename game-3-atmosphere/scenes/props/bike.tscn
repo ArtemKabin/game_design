@@ -11,6 +11,8 @@ material = SubResource("Tyre")
 top_radius = 0.33
 bottom_radius = 0.33
 height = 0.05
+radial_segments = 12
+rings = 0
 
 [sub_resource type="BoxMesh" id="BarMesh"]
 material = SubResource("Frame")

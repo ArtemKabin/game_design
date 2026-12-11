@@ -1,0 +1,660 @@
+{
+  "_info": "Random events of Fristlos (scripts/events.gd). morning: drawn at 08:00, 1 per day (sometimes 2), each id at most once a week. daytime: chance per game hour 10:00-18:00, at most one per day. tasks: side tasks with a deadline, at most 3 open. Keys: weight (draw chance), days (0 = Monday), requires {slot: station in today's timetable, before: latest time}, effects {energy, satiety, stress, money, readiness} applied at once, modifiers {name: value} until 'until' (HH:MM, default end of day): food_price, lecture_closed, energy_drain, points_<minigame id>. task: id of a side task the event creates. Task keys: place (task spot or minigame station id, 'mail' = phone app), minutes, due {day_offset, time}, reward/penalty effects, text shown when done/missed. Every effect is named in the text in numbers (constitution: every option has a price). storylines: 2 per week (STORIES_PER_WEEK), drawn like events. Each beat: day (0 = Monday, may come up to 1 day late), at (HH:MM), requires {choice: key of an earlier choice in this storyline}, text, effects (at once), choices [{key, label, effects, minutes, modifiers (until end of week)}]. A beat without choices only has an OK button. Every effect is named in the label or text in numbers.",
+  "morning": [
+    {
+      "id": "start",
+      "fixed_day": 0,
+      "icon": "messages",
+      "text": "Willkommen im Semester! Alles, was diese Woche passiert, landet hier unter Tab > Nachrichten. Heute 10:00 Analysis in Gebäude B."
+    },
+    {
+      "id": "mensa_pizza",
+      "weight": 3,
+      "days": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "icon": "Pizza",
+      "until": "14:00",
+      "text": "Mensa: Pizza-Tag! Essen in der Mensa kostet bis 14:00 nur die Hälfte.",
+      "modifiers": {
+        "food_price": 0.5
+      }
+    },
+    {
+      "id": "prof_krank",
+      "weight": 2,
+      "days": [
+        1,
+        2,
+        3
+      ],
+      "icon": "lecture",
+      "requires": {
+        "slot": "lecture"
+      },
+      "text": "Prof. Weber ist krank, die Vorlesung heute fällt aus. Die Aufzeichnung kommt online: Lernjournal heute Lernpunkte x1.3.",
+      "modifiers": {
+        "lecture_closed": true,
+        "points_study_journal": 1.3
+      }
+    },
+    {
+      "id": "party",
+      "weight": 2,
+      "days": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "icon": "bed",
+      "text": "Party im 3. OG bis 3 Uhr. Du hast schlecht geschlafen: Energie -15.",
+      "effects": {
+        "energy": -15
+      }
+    },
+    {
+      "id": "sonne",
+      "weight": 2,
+      "icon": "goal",
+      "text": "Sonne! Der Weg zur Uni fühlt sich heute leichter an: Stress -6.",
+      "effects": {
+        "stress": -6
+      }
+    },
+    {
+      "id": "regen",
+      "weight": 2,
+      "icon": "stress",
+      "text": "Dauerregen. Nasse Socken, schlechte Laune: Stress +4.",
+      "effects": {
+        "stress": 4
+      }
+    },
+    {
+      "id": "kaffee_kaputt",
+      "weight": 2,
+      "icon": "Kaffee",
+      "text": "Der Kaffeeautomat im Wohnheim ist kaputt: Energie -8.",
+      "effects": {
+        "energy": -8
+      }
+    },
+    {
+      "id": "fachschaft",
+      "weight": 2,
+      "days": [
+        1,
+        2,
+        3
+      ],
+      "icon": "Brötchen",
+      "text": "Fachschaftsfrühstück: gratis Brötchen für alle! Sättigung +20.",
+      "effects": {
+        "satiety": 20
+      }
+    },
+    {
+      "id": "bafoeg",
+      "weight": 1,
+      "days": [
+        0,
+        1,
+        2
+      ],
+      "icon": "money",
+      "text": "Das BAföG ist da: +60 €.",
+      "effects": {
+        "money": 60
+      }
+    },
+    {
+      "id": "lerngruppe_voll",
+      "weight": 2,
+      "icon": "study_group",
+      "requires": {
+        "slot": "study_group"
+      },
+      "text": "Heute kommen alle zur Lerngruppe: Lerngruppe Lernpunkte x1.3.",
+      "modifiers": {
+        "points_study_group": 1.3
+      }
+    },
+    {
+      "id": "ruhiger_tag",
+      "weight": 2,
+      "icon": "study_journal",
+      "text": "Ruhiger Tag im Wohnheim, alle sind ausgeflogen: Lernjournal Lernpunkte x1.2.",
+      "modifiers": {
+        "points_study_journal": 1.2
+      }
+    },
+    {
+      "id": "rundmail",
+      "weight": 2,
+      "days": [
+        2,
+        3
+      ],
+      "icon": "mail",
+      "text": "Rundmail: Das Abgabe-Template wurde geändert. Stress +5.",
+      "effects": {
+        "stress": 5
+      }
+    },
+    {
+      "id": "curry",
+      "weight": 2,
+      "icon": "cook",
+      "text": "Dein Mitbewohner hat zu viel Curry gekocht und teilt: Sättigung +25.",
+      "effects": {
+        "satiety": 25
+      }
+    },
+    {
+      "id": "erkaeltung",
+      "weight": 1,
+      "days": [
+        1,
+        2,
+        3
+      ],
+      "icon": "energy",
+      "text": "Halskratzen. Heute kostet alles mehr Kraft: Energie sinkt doppelt so schnell.",
+      "modifiers": {
+        "energy_drain": 2.0
+      }
+    }
+  ],
+  "daytime": [
+    {
+      "id": "lena_mensa",
+      "weight": 3,
+      "icon": "Mensa",
+      "requires": {
+        "before": "12:30"
+      },
+      "task": "mensa_lena",
+      "text": "Lena: „Kommst du heute zwischen 12 und 14 Uhr mit in die Mensa?“"
+    },
+    {
+      "id": "prof_rueckfrage",
+      "weight": 3,
+      "icon": "mail",
+      "requires": {
+        "before": "17:00"
+      },
+      "task": "mail_prof",
+      "text": "Prof. Weber hat eine Rückfrage zu deinem Übungsblatt. Antworte per Mail (Tab > Mail)."
+    },
+    {
+      "id": "paket_da",
+      "weight": 2,
+      "icon": "package",
+      "task": "paket",
+      "text": "Dein Paket liegt an der Packstation vor dem Wohnheim."
+    },
+    {
+      "id": "mama",
+      "weight": 2,
+      "icon": "contacts",
+      "minutes": 15,
+      "text": "Mama ruft an. 15 Minuten telefonieren: Stress -5.",
+      "effects": {
+        "stress": -5
+      }
+    },
+    {
+      "id": "akku",
+      "weight": 1,
+      "icon": "Ladekabel",
+      "text": "Handy-Akku bei 3 % und das Ladekabel ist weg: Stress +3.",
+      "effects": {
+        "stress": 3
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "paket",
+      "weight": 2,
+      "icon": "package",
+      "place": "packstation",
+      "minutes": 10,
+      "text": "Paket an der Packstation abholen",
+      "due": {
+        "day_offset": 2,
+        "time": "18:00"
+      },
+      "reward": {
+        "stress": -3
+      },
+      "done_text": "Paket abgeholt: endlich die neuen Kopfhörer. Stress -3.",
+      "penalty": {
+        "money": -15,
+        "stress": 6
+      },
+      "missed_text": "Paket nicht abgeholt, es geht zurück: 15 € Rücksendegebühr, Stress +6."
+    },
+    {
+      "id": "mail_prof",
+      "weight": 2,
+      "icon": "mail",
+      "place": "mail",
+      "minutes": 20,
+      "text": "Prof. Weber auf die Rückfrage antworten (Tab > Mail)",
+      "due": {
+        "day_offset": 0,
+        "time": "20:00"
+      },
+      "reward": {
+        "readiness": 4,
+        "stress": -4
+      },
+      "done_text": "Mail an Prof. Weber verschickt. Er erklärt dir Aufgabe 3: Prüfungssicherheit +4, Stress -4.",
+      "penalty": {
+        "readiness": -3,
+        "stress": 8
+      },
+      "missed_text": "Keine Antwort an den Prof: Aufgabe 3 bleibt unklar. Prüfungssicherheit -3, Stress +8."
+    },
+    {
+      "id": "mensa_lena",
+      "weight": 2,
+      "icon": "Mensa",
+      "place": "mensa",
+      "minutes": 0,
+      "text": "Mit Lena in der Mensa essen (bis 14:00)",
+      "due": {
+        "day_offset": 0,
+        "time": "14:00"
+      },
+      "only_from_event": true,
+      "reward": {
+        "stress": -6
+      },
+      "done_text": "Mittagessen mit Lena: Sie hat dieselben Probleme mit Aufgabe 2. Stress -6.",
+      "penalty": {
+        "stress": 4
+      },
+      "missed_text": "Lena hat allein gegessen und ist etwas enttäuscht. Stress +4."
+    },
+    {
+      "id": "waesche",
+      "weight": 2,
+      "icon": "laundry",
+      "place": "laundry",
+      "minutes": 30,
+      "text": "Wäsche waschen (Waschraum im 4. OG)",
+      "due": {
+        "day_offset": 3,
+        "time": "22:00"
+      },
+      "reward": {
+        "stress": -4
+      },
+      "done_text": "Wäsche gewaschen, alles riecht frisch. Stress -4.",
+      "penalty": {
+        "stress": 6,
+        "energy": -5
+      },
+      "missed_text": "Nichts Sauberes mehr im Schrank: Stress +6, Energie -5."
+    },
+    {
+      "id": "hiwi",
+      "weight": 1,
+      "days": [
+        0,
+        1,
+        2
+      ],
+      "icon": "submission",
+      "place": "hiwi_box",
+      "minutes": 10,
+      "text": "Hiwi-Bewerbung in den Briefkasten an Gebäude A werfen",
+      "due": {
+        "day": 4,
+        "time": "12:00"
+      },
+      "reward": {
+        "stress": -3
+      },
+      "done_text": "Bewerbung eingeworfen. Die Antwort kommt nächste Woche. Stress -3.",
+      "penalty": {
+        "stress": 3
+      },
+      "missed_text": "Bewerbungsfrist für den Hiwi-Job verpasst. Stress +3."
+    }
+  ],
+  "storylines": [
+    {
+      "id": "jonas_party",
+      "weight": 2,
+      "npc": "jonas",
+      "icon": "contacts",
+      "title": "Jonas' Party",
+      "beats": [
+        {
+          "day": 0,
+          "at": "18:00",
+          "text": "„Donnerstag schmeiß ich eine Party bei uns auf dem Flur. Kannst du Getränke besorgen? Ich geb's dir später zurück.“",
+          "choices": [
+            {
+              "key": "helfen",
+              "label": "Klar, ich hol Getränke (-15 €, Stress -3)",
+              "effects": {
+                "money": -15,
+                "stress": -3
+              }
+            },
+            {
+              "key": "lernen",
+              "label": "Sorry, ich muss lernen (Stress +2)",
+              "effects": {
+                "stress": 2
+              }
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "at": "20:00",
+          "requires": {
+            "choice": "helfen"
+          },
+          "text": "Die Party läuft. Jonas drückt dir ein Getränk in die Hand: „Bleibst du noch?“",
+          "choices": [
+            {
+              "key": "feiern",
+              "label": "Mitfeiern (1 h, Energie -20, Stress -12)",
+              "minutes": 60,
+              "effects": {
+                "energy": -20,
+                "stress": -12
+              }
+            },
+            {
+              "key": "schlafen",
+              "label": "Kurz Hallo, dann ins Bett (Energie -5, Stress -4)",
+              "effects": {
+                "energy": -5,
+                "stress": -4
+              }
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "at": "20:00",
+          "requires": {
+            "choice": "lernen"
+          },
+          "text": "Die Party auf dem Flur ist laut. Ohrstöpsel helfen nur halb: Energie -8.",
+          "effects": {
+            "energy": -8
+          }
+        },
+        {
+          "day": 4,
+          "at": "08:30",
+          "requires": {
+            "choice": "helfen"
+          },
+          "text": "„Danke für die Getränke!“ Jonas gibt dir die 15 € zurück und hat Frühstück gemacht: +15 €, Sättigung +15.",
+          "effects": {
+            "money": 15,
+            "satiety": 15
+          }
+        }
+      ]
+    },
+    {
+      "id": "tim_loesungen",
+      "weight": 2,
+      "npc": "tim",
+      "icon": "study_journal",
+      "title": "Tims alte Lösungen",
+      "beats": [
+        {
+          "day": 1,
+          "at": "12:30",
+          "text": "„Ich hab die Lösungen vom letzten Jahr. Soll ich sie dir schicken?“",
+          "choices": [
+            {
+              "key": "nehmen",
+              "label": "Her damit (Prüfungssicherheit +5, Stress -4)",
+              "effects": {
+                "readiness": 5,
+                "stress": -4
+              }
+            },
+            {
+              "key": "selbst",
+              "label": "Nein, ich rechne selbst (Stress +3)",
+              "effects": {
+                "stress": 3
+              }
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "at": "10:00",
+          "requires": {
+            "choice": "nehmen"
+          },
+          "text": "Frau Berger in der Rundmail: „Die Aufgaben wurden dieses Jahr geändert. Alte Lösungen helfen nicht.“ Prüfungssicherheit -8, Stress +6.",
+          "effects": {
+            "readiness": -8,
+            "stress": 6
+          },
+          "choices": [
+            {
+              "key": "nacharbeiten",
+              "label": "Selbst nacharbeiten (1 h, Prüfungssicherheit +6, Energie -8)",
+              "minutes": 60,
+              "effects": {
+                "readiness": 6,
+                "energy": -8
+              }
+            },
+            {
+              "key": "hoffen",
+              "label": "Wird schon passen (Stress +4)",
+              "effects": {
+                "stress": 4
+              }
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "at": "10:00",
+          "requires": {
+            "choice": "selbst"
+          },
+          "text": "„Du hattest recht, die alten Lösungen passen gar nicht. Lernen wir zusammen?“",
+          "choices": [
+            {
+              "key": "zusammen",
+              "label": "Klar, gemeinsam (45 min, Prüfungssicherheit +5, Stress -3)",
+              "minutes": 45,
+              "effects": {
+                "readiness": 5,
+                "stress": -3
+              }
+            },
+            {
+              "key": "allein",
+              "label": "Lieber allein (keine Wirkung)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lena_gruppe",
+      "weight": 2,
+      "npc": "lena",
+      "icon": "study_group",
+      "title": "Lenas Lerngruppe",
+      "beats": [
+        {
+          "day": 0,
+          "at": "12:00",
+          "text": "„Wollen wir diese Woche zusammen lernen? Dann bringt die Lerngruppe mehr.“",
+          "choices": [
+            {
+              "key": "ja",
+              "label": "Gute Idee (Lerngruppe diese Woche Lernpunkte x1.3)",
+              "modifiers": {
+                "points_study_group": 1.3
+              }
+            },
+            {
+              "key": "nein",
+              "label": "Ich lerne lieber allein (Lernjournal diese Woche Lernpunkte x1.15)",
+              "modifiers": {
+                "points_study_journal": 1.15
+              }
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "at": "15:00",
+          "requires": {
+            "choice": "ja"
+          },
+          "text": "„Ich bin krank. Kannst du mir deine Mitschrift schicken?“",
+          "choices": [
+            {
+              "key": "helfen",
+              "label": "Klar, schick ich (15 min, Stress +1)",
+              "minutes": 15,
+              "effects": {
+                "stress": 1
+              }
+            },
+            {
+              "key": "keinezeit",
+              "label": "Keine Zeit gerade (Stress +2)",
+              "effects": {
+                "stress": 2
+              }
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "at": "18:00",
+          "requires": {
+            "choice": "helfen"
+          },
+          "text": "Lena ist wieder fit und schickt dir als Dank ihre Zusammenfassung: Prüfungssicherheit +6.",
+          "effects": {
+            "readiness": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "oma",
+      "weight": 1,
+      "npc": "",
+      "name": "Oma",
+      "icon": "contacts",
+      "title": "Oma ruft an",
+      "beats": [
+        {
+          "day": 1,
+          "at": "19:00",
+          "text": "Oma am Telefon: „Kommst du am Wochenende vorbei? Ich mach Kartoffelsalat.“",
+          "choices": [
+            {
+              "key": "ja",
+              "label": "Ja, ich komme (Stress -4)",
+              "effects": {
+                "stress": -4
+              }
+            },
+            {
+              "key": "nein",
+              "label": "Diesmal nicht, zu viel Uni (Stress +2)",
+              "effects": {
+                "stress": 2
+              }
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "at": "09:00",
+          "requires": {
+            "choice": "ja"
+          },
+          "text": "Oma hat dir 30 € fürs Zugticket überwiesen: +30 €.",
+          "effects": {
+            "money": 30
+          }
+        },
+        {
+          "day": 3,
+          "at": "09:00",
+          "requires": {
+            "choice": "nein"
+          },
+          "text": "Ein Paket von Oma: Kekse und ein Zettel „Iss genug!“. Sättigung +15, Stress -3.",
+          "effects": {
+            "satiety": 15,
+            "stress": -3
+          }
+        }
+      ]
+    },
+    {
+      "id": "fachschaft",
+      "weight": 1,
+      "npc": "sarah",
+      "icon": "money",
+      "title": "Erstiabend der Fachschaft",
+      "beats": [
+        {
+          "day": 2,
+          "at": "16:30",
+          "text": "„Uns fehlen Leute für den Erstiabend, jetzt gleich für 2 Stunden. Es gibt 20 € Aufwandsentschädigung.“",
+          "choices": [
+            {
+              "key": "ja",
+              "label": "Bin dabei (2 h, +20 €, Energie -10, Stress -4)",
+              "minutes": 120,
+              "effects": {
+                "money": 20,
+                "energy": -10,
+                "stress": -4
+              }
+            },
+            {
+              "key": "nein",
+              "label": "Heute nicht (keine Wirkung)"
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "at": "12:00",
+          "requires": {
+            "choice": "ja"
+          },
+          "text": "„Danke für gestern!“ Sarah gibt dir alte Klausuren aus dem Fachschaftsordner: Prüfungssicherheit +4.",
+          "effects": {
+            "readiness": 4
+          }
+        }
+      ]
+    }
+  ]
+}

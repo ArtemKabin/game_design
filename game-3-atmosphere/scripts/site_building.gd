@@ -6,6 +6,8 @@ extends Node3D
 ## collision via CollisionPolygon3D, a name label for named buildings.
 ## Outdoors it is an occluder for RoomView: cut down while the player stands
 ## right behind (north of) it.
+## The campus is baked into scenes/campus_baked.scn (tests/bake_campus.gd):
+## only cut_reach and _rect are stored, the rest is found again in _ready.
 
 const COLORS := {
 	"university": Color(0.56, 0.55, 0.53), "school": Color(0.6, 0.54, 0.46), "office": Color(0.56, 0.55, 0.52),
@@ -21,10 +23,10 @@ const STUB_H := 0.3
 const FOOT := -0.15   ## walls start below the ground layers (site.gd GRASS_Y)
 const BAY_CLEAR := 2.3   ## no windows this close to a glass stairwell front
 
-var cut_reach := 8.0
+@export_storage var cut_reach := 8.0
 var _rings: Array[PackedVector2Array] = []   ## outer ring first, then courtyards
 var _roof := PackedVector2Array()
-var _rect := Rect2()
+@export_storage var _rect := Rect2()
 var _cut := false
 var _full: Array[Node3D] = []
 var _stub: MeshInstance3D
@@ -53,6 +55,7 @@ func setup(d: Dictionary) -> void:
 		_full.append(_add_mesh(_extrude(FOOT, base, PLINTH, false)))
 	_full.append(_add_mesh(_extrude(base if base > 0.0 else FOOT, height, color, true)))
 	_stub = _add_mesh(_extrude(FOOT, STUB_H, color, true))
+	_stub.name = "Stub"
 	_stub.visible = false
 	var bays: Array = d.get("bays", [])
 	_full.append(_add_windows(height, base, d["floors"], d["floor_h"], bays))
@@ -83,6 +86,13 @@ func add_extra(n: Node3D) -> void:
 
 
 func _ready() -> void:
+	if _stub == null:
+		# Loaded from the baked scene: the stub and everything it replaces.
+		_stub = get_node_or_null("Stub") as MeshInstance3D
+		if _stub:
+			for c in get_children():
+				if c != _stub and c is Node3D and not c is StaticBody3D:
+					_full.append(c)
 	if Engine.is_editor_hint() or _stub == null:
 		return
 	var view := get_node_or_null("/root/RoomView")

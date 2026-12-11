@@ -43,8 +43,8 @@ func _init() -> void:
 	game_title = "Vorlesung"
 	goal_text = "Der Prof redet schnell. Klick die Fachbegriffe an der Tafel an, bevor sie wieder weggewischt sind – so landen sie in deiner Mitschrift."
 	controls_text = "Maus: Begriffe anklicken. Treffer in Folge geben eine Kombo. Rote Handy-Nachrichten NICHT anklicken."
-	duration = 45.0
-	par_score = 560.0
+	duration = 35.0
+	par_score = 435.0
 	accent = C_READINESS
 
 

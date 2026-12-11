@@ -36,6 +36,7 @@ class Walker:
 	var wait := 0.0
 	var blocked := 0.0
 	var hidden := true
+	var parked := false   ## hidden transform already written
 
 
 var _astar := AStar2D.new()
@@ -45,10 +46,27 @@ var _bodies: MultiMesh
 var _packs: MultiMesh
 var _positions := PackedVector3Array()
 var _hidden := Transform3D(Basis().scaled(Vector3(0.001, 0.001, 0.001)), Vector3(0, -100, 0))
+var _tick := 0
+## Walkers farther than this from the player only get a new transform every
+## FAR_EVERY physics frames (they are tiny on screen or off it).
+const NEAR := 45.0
+const FAR_EVERY := 4
+
+
+## Low graphics quality: only the first `_active` walkers exist (half).
+var _active := 0
+
+
+func apply_quality(q: int) -> void:
+	_active = count / 2 if q >= 2 else count
+	if _bodies:
+		_bodies.visible_instance_count = _active
+		_packs.visible_instance_count = _active
 
 
 func _ready() -> void:
 	add_to_group("crowd")
+	add_to_group("quality_aware")
 	var d := SitePaths.load_site(data_path)
 	if d.is_empty():
 		return
@@ -81,6 +99,7 @@ func _ready() -> void:
 		_packs.set_instance_color(i, PACK_COLORS.pick_random())
 		_walkers.append(w)
 		_new_trip(w, true)
+	apply_quality(int(GameState.settings["quality"]))
 	print("Crowd: %d people on %d footway points (%d ends)" % [count, adj.size(), _ends.size()])
 
 
@@ -97,7 +116,8 @@ func _physics_process(delta: float) -> void:
 	if player:
 		pp = Vector2(player.global_position.x, player.global_position.z)
 	_positions.resize(0)
-	for idx in _walkers.size():
+	_tick += 1
+	for idx in _active:
 		var w := _walkers[idx]
 		if w.wait > 0.0:
 			w.wait -= delta
@@ -106,15 +126,20 @@ func _physics_process(delta: float) -> void:
 		elif not w.hidden:
 			_walk(w, delta, pp)
 		if w.hidden:
-			_bodies.set_instance_transform(idx, _hidden)
-			_packs.set_instance_transform(idx, _hidden)
+			if not w.parked:
+				w.parked = true
+				_bodies.set_instance_transform(idx, _hidden)
+				_packs.set_instance_transform(idx, _hidden)
 			continue
+		w.parked = false
 		var at := w.pos + PolyPath.right_of(w.dir) * w.side
+		_positions.append(Vector3(at.x, 0.0, at.y))
+		if (idx + _tick) % FAR_EVERY != 0 and at.distance_squared_to(pp) > NEAR * NEAR:
+			continue
 		var bob := absf(sin(w.phase)) * 0.05
 		var b := Basis.looking_at(Vector3(w.dir.x, 0.0, w.dir.y), Vector3.UP).scaled(Vector3.ONE * w.scale)
 		_bodies.set_instance_transform(idx, Transform3D(b, Vector3(at.x, bob, at.y)))
 		_packs.set_instance_transform(idx, Transform3D(b, Vector3(at.x, bob, at.y)))
-		_positions.append(Vector3(at.x, 0.0, at.y))
 
 
 func _walk(w: Walker, delta: float, player: Vector2) -> void:
@@ -187,6 +212,8 @@ func _body_mesh() -> Mesh:
 	var cm := CapsuleMesh.new()
 	cm.radius = 0.26
 	cm.height = 1.7
+	cm.radial_segments = 8
+	cm.rings = 2
 	var st := SurfaceTool.new()
 	st.append_from(cm, 0, Transform3D(Basis(), Vector3(0, 0.85, 0)))
 	var mesh := st.commit()

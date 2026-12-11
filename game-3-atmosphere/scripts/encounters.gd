@@ -31,6 +31,8 @@ var _button: Button
 var _pages := PackedStringArray()
 var _page := 0
 var _effects := {}
+var _choices_box: VBoxContainer
+var _choice_cb := Callable()   ## set while a decision is open
 
 
 func _ready() -> void:
@@ -180,7 +182,7 @@ func _open(info: Dictionary, lines: Array, effects: Dictionary, story: bool) -> 
 	if info.get("role", "") != "":
 		title += "  ·  " + info["role"]
 	if story:
-		title += "     ★ Story %d/%d" % [GameState.story_index, story_total()]
+		title += "     • Story %d/%d" % [GameState.story_index, story_total()]
 	_name_label.text = title
 	var c: Array = info.get("color", [0.6, 0.6, 0.6])
 	var color := Color(c[0], c[1], c[2])
@@ -253,8 +255,60 @@ static func effect_text(fx: Dictionary) -> String:
 	return "  ·  ".join(parts)
 
 
+## Decision box (storylines, scripts/events.gd): `text` from `npc_id` (or
+## `name` when the person has no NPC), one button per choice
+## {label, disabled}. Keys 1-4 or a click pick one; `on_pick` gets its index.
+## E does nothing here, so walking up to something cannot pick by accident.
+func ask(npc_id: String, name: String, text: String, choices: Array, on_pick: Callable) -> void:
+	var info := npc_info(npc_id) if npc_id != "" else {}
+	if info.is_empty():
+		info = {"name": name, "color": [0.75, 0.6, 0.85]}
+	_open(info, [text], {}, false)
+	_name_label.text += "     • Entscheidung"
+	_choice_cb = on_pick
+	_button.visible = false
+	for c in _choices_box.get_children():
+		c.queue_free()
+	for i in choices.size():
+		var b := Button.new()
+		b.text = "%d   %s" % [i + 1, choices[i].get("label", "OK")]
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.custom_minimum_size = Vector2(640, 44)
+		b.disabled = choices[i].get("disabled", false)
+		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		b.pressed.connect(_choose.bind(i))
+		_choices_box.add_child(b)
+		if i == 0:
+			b.grab_focus.call_deferred()
+	_choices_box.visible = true
+
+
+func _choose(index: int) -> void:
+	if not _choice_cb.is_valid():
+		return
+	var b := _choices_box.get_child(index) as Button
+	if b == null or b.disabled:
+		return
+	Audio.play("click", 0.05)
+	var cb := _choice_cb
+	_choice_cb = Callable()
+	_choices_box.visible = false
+	_button.visible = true
+	_root.visible = false
+	GameState.in_dialogue = false
+	cb.call(index)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_open():
+		return
+	if _choice_cb.is_valid():
+		if event is InputEventKey and event.pressed and not event.echo:
+			var k: int = event.physical_keycode - KEY_1
+			if k >= 0 and k < _choices_box.get_child_count():
+				_choose(k)
+		if event.is_action_pressed("interact"):
+			get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("interact") or event.is_action_pressed("ui_accept"):
 		_advance()
@@ -277,30 +331,42 @@ func _build() -> void:
 	_root.add_child(holder)
 	_panel = PanelContainer.new()
 	_style = StyleBoxFlat.new()
-	_style.bg_color = Color(0.08, 0.08, 0.1, 0.94)
-	_style.set_corner_radius_all(12)
+	_style.bg_color = Color(UiStyle.C_PANEL, 0.97)
+	_style.set_corner_radius_all(16)
 	_style.set_border_width_all(2)
-	_style.set_content_margin_all(20)
+	_style.border_width_left = 8
+	_style.set_content_margin_all(22)
+	_style.shadow_color = Color(0, 0, 0, 0.4)
+	_style.shadow_size = 14
+	_style.shadow_offset = Vector2(0, 6)
 	_panel.add_theme_stylebox_override("panel", _style)
 	holder.add_child(_panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
 	_panel.add_child(box)
 	_name_label = Label.new()
-	_name_label.add_theme_font_size_override("font_size", 20)
+	_name_label.add_theme_font_override("font", UiStyle.marker())
+	_name_label.add_theme_font_size_override("font_size", 26)
 	box.add_child(_name_label)
 	_text_label = Label.new()
 	_text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text_label.custom_minimum_size = Vector2(640, 0)
-	_text_label.add_theme_font_size_override("font_size", 18)
+	_text_label.add_theme_font_size_override("font_size", 19)
 	box.add_child(_text_label)
 	_fx_label = Label.new()
 	_fx_label.add_theme_font_size_override("font_size", 16)
+	_fx_label.add_theme_font_override("font", UiStyle.font(800))
 	box.add_child(_fx_label)
+	_choices_box = VBoxContainer.new()
+	_choices_box.add_theme_constant_override("separation", 6)
+	_choices_box.visible = false
+	box.add_child(_choices_box)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_END
 	box.add_child(row)
 	_button = Button.new()
-	_button.custom_minimum_size = Vector2(160, 38)
+	_button.custom_minimum_size = Vector2(170, 46)
+	_button.theme_type_variation = "PrimaryButton"
+	_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_button.pressed.connect(_advance)
 	row.add_child(_button)

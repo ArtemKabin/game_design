@@ -16,7 +16,7 @@ const TARGETS := {
 	"trash": ["Mülleimer", Color(0.25, 0.25, 0.27), Color(0.68, 0.68, 0.64)],
 	"shelf": ["Regal", Color(0.55, 0.42, 0.3), Color(0.86, 0.7, 0.5)],
 }
-const ITEM_SIZE := Vector2(124, 50)
+const ITEM_SIZE := DragItem.ICON_ITEM
 const START_ITEMS := 16
 const HIDDEN_NOTES := 3
 const RESPAWN_TIME := 8.0
@@ -34,8 +34,8 @@ func _init() -> void:
 	game_id = "room_cleanup"
 	game_title = "Zimmer aufräumen"
 	goal_text = "Chaos im Zimmer, Chaos im Kopf. Räum alles an seinen Platz, bevor die Zeit um ist."
-	controls_text = "Maus: Sachen ziehen. Kleidung → Wäschekorb, Müll → Mülleimer, Bücher & Kram → Regal. Falscher Platz kostet Punkte. Unter dem Chaos liegen verlorene Notizen – anklicken!"
-	duration = 40.0
+	controls_text = "Maus: Sachen ziehen. Kleidung » Wäschekorb, Müll » Mülleimer, Bücher & Kram » Regal. Falscher Platz kostet Punkte. Unter dem Chaos liegen verlorene Notizen – anklicken!"
+	duration = 35.0
 	par_score = 290.0
 	accent = C_ENERGY
 
@@ -61,6 +61,8 @@ func _setup() -> void:
 		var sb := panel.get_theme_stylebox("panel") as StyleBoxFlat
 		sb.set_border_width_all(3)
 		sb.border_color = t[2]
+		var ic := Icons.rect(panel, {"laundry": "basket", "trash": "bin", "shelf": "Bibliothek"}[kind], 64)
+		ic.position = Vector2(rect.size.x - 76, 12)
 		var name_label := make_label(panel, t[0], 24, C_TEXT)
 		name_label.position = Vector2(16, 12)
 		var count := make_label(panel, "0", 40, t[2])

@@ -78,10 +78,18 @@ What follows from it? What do we give up?
 | [0042](0042-game3-forgetting.md) | Game 3: time without learning slowly takes back up to half of what was learned | accepted |
 | [0043](0043-game3-web-build-itch.md) | Game 3: single-threaded web export on itch.io, zipped build for the lecturer | accepted |
 | [0044](0044-spec-kit-workflow.md) | GitHub Spec Kit for larger features, headless smoke test and screenshot tool | accepted |
+| [0045](0045-game3-performance-after-playtest-1.md) | Game 3: performance after playtest 1: fewer triangles, baked campus, parked levels, loading screen with shader warm-up | accepted |
+| [0046](0046-game3-name-fristlos-and-ui-style.md) | Game 3: name "Fristlos", fonts (Nunito, Permanent Marker; fonts replaced by 0052) and one UI style for all screens | proposed |
+| [0047](0047-game3-one-week-with-random-events.md) | Game 3: one run is one week; variety from random daily events, side tasks and storylines | accepted |
+| [0048](0048-game3-playtest-1-feedback.md) | Game 3: playtest 1 feedback: next objective with arrow, shorter week, routine instead of replaying, relief wears off | accepted |
+| [0049](0049-game3-web-quality-audio-icon.md) | Game 3: graphics levels for weak devices, own synthesised music and sounds, pixel-art icon | accepted |
+| [0050](0050-game3-events-tasks-minigames-icons.md) | Game 3: first random events and side tasks, Mensa and Mail minigames, pixel icons everywhere, menu button fix | accepted |
+| [0051](0051-game3-random-finale-and-storylines.md) | Game 3: the week ends with a random finale (Abgabe, Klausur or rent + Testat); no exam after three weeks; storylines with decisions | accepted |
+| [0052](0052-game3-pixel-font-and-pixel-ui.md) | Game 3: own pixel font "Fristlos Pixel" (CC0) for UI and 3D labels, pixel-style boxes; replaces the fonts of 0046 | accepted |
+| [0053](0053-game3-station-places-doors-icon-atlas.md) | Game 3: Lerngruppe in A (Fachschaft), finale in B / M / F by finale, residential doors, all doors reachable, icon atlas with spacing | accepted |
 
 ## Open questions (not yet decided)
 
 * Polish of Level 2 (final level): wording of the three clearance steps, look of the shuttle, end screen text. The level itself is built (0020).
-* Game 3: OSM attribution must also be shown in the game (planned: line in the main menu); today only README and itch.io page.
-* Game 3: final name (menu shows "[Name in Abstimmung]"), saving, weekend, the exam after three weeks.
+* Game 3: confirm the name "Fristlos" (0046, one tester liked it); smaller engine download via a custom export template (0049); saving and weekend; balancing of finales, rent and side job (0051). Full German decision log for the course: `game3-entscheidungsprotokoll.md` / `.pdf`.
 * Difficulty of the two rails and the junk shove in Level 1: needs playtesting with a keyboard.

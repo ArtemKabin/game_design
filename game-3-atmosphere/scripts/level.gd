@@ -8,6 +8,11 @@ extends Node3D
 
 func _ready() -> void:
 	GameState.ensure_started()
+	Audio.music("campus")
+	for l in find_children("*", "Label3D", true, false):
+		UiStyle.pixel_label3d(l)
+	for light in find_children("*", "DirectionalLight3D", true, false):
+		light.shadow_enabled = GameState.shadows_on()
 	var spawn := GameState.spawn_point
 	GameState.spawn_point = ""
 	if spawn != "":

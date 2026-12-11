@@ -151,6 +151,8 @@ func _make_rider() -> Rider:
 	var cm := CapsuleMesh.new()
 	cm.radius = 0.22
 	cm.height = 0.95
+	cm.radial_segments = 8
+	cm.rings = 2
 	cm.material = r.shirt
 	body.mesh = cm
 	body.position = Vector3(0, 1.35, 0.12)
@@ -160,6 +162,8 @@ func _make_rider() -> Rider:
 	var hm := SphereMesh.new()
 	hm.radius = 0.13
 	hm.height = 0.26
+	hm.radial_segments = 8
+	hm.rings = 4
 	var skin := StandardMaterial3D.new()
 	skin.albedo_color = Color(0.85, 0.7, 0.58)
 	hm.material = skin

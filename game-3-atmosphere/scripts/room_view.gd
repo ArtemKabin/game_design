@@ -82,8 +82,9 @@ func _set_active(z: Node) -> void:
 
 
 func _refresh() -> void:
+	var view = _view_rect()
 	for o in _occluders:
-		o.set_cut(_should_cut(o))
+		o.set_cut(_should_cut(o, view))
 
 
 ## The area that must stay visible: the active zone, or outdoors the player.
@@ -97,10 +98,9 @@ func _view_rect() -> Variant:
 	return null
 
 
-func _should_cut(o: Node) -> bool:
+func _should_cut(o: Node, view: Variant = _view_rect()) -> bool:
 	if o == active:
 		return false
-	var view = _view_rect()
 	if view == null:
 		return false
 	var a: Rect2 = view
